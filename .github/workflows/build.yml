@@ -1,0 +1,29 @@
+name: Build
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: jasonwu1994/gboard-patches
+          ref: v5.3.0
+          path: src
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Apply patch and build
+        working-directory: src
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.MORPHE_TOKEN }}
+        run: |
+          git apply ../custom-emoji-font-v5.3.0.patch
+          chmod +x gradlew
+          ./gradlew :patches:buildAndroid
+      - uses: actions/upload-artifact@v4
+        with:
+          name: patches
+          path: src/patches/build/libs/*.mpp
